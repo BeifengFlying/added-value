@@ -360,6 +360,8 @@ class ItemsTableDirective(Directive):
             table, self.content_offset, self.stub_columns, widths=self.widths
         )
         table_node["classes"] += self.options.get("class", [])
+        if "items-table" not in table_node["classes"]:
+            table_node["classes"].append("items-table")
         if "align" in self.options:
             table_node["align"] = self.options.get("align")
         self.add_name(table_node)

@@ -17,6 +17,16 @@ def test_base_name_in_html(app):
     assert is_sorted(column, key=natsort.natsort_keygen())
 
 
+def test_items_table_css_classes(app):
+    app.build()
+    for filename in ("test_no_options.html", "test_stub_columns.html"):
+        html = Path(app.outdir / dir_name / filename).read_text()
+        table = BeautifulSoup(html, "html.parser").find("table")
+        assert "items-table" in table["class"]
+        if filename == "test_stub_columns.html":
+            assert "calendar" in table["class"]
+
+
 def extract_column_from_rows(rows, column_index):
     return [row[column_index] for row in rows]
 
