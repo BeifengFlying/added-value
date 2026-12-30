@@ -2,7 +2,7 @@
 Changelog
 =========
 
-$(next-version) - Adds the image-ref directive for embedding images located by Python objects. Drops
+0.25.0 - Adds the image-ref directive for embedding images located by Python objects. Drops
 support for Python 3.10 and earlier, and supports Python 3.11 to 3.15. The build system is now uv,
 and the test, doc and dev extras are replaced by dependency groups. The documentation has moved to
 https://sixty-north.github.io/added-value/. Fixes a problem which prevented the literal arguments of
