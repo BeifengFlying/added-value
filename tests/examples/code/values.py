@@ -5,6 +5,10 @@ from pathlib import Path
 
 the_answer = 42
 
+avogadro_constant = 6.02214076e23
+
+negative_number = -0.00012
+
 the_question = "What is the answer to Life, the Universe, and Everything?"
 
 tricolon = [
@@ -141,3 +145,11 @@ image_url = "https://example.com/swatch.svg"
 
 def image_filepath(filename):
     return Path(__file__).parent / "images" / filename
+
+planets = {
+    "Earth": {"radius": 6371.0, "moons": 1},
+    "Mars": {"radius": 3389.5, "moons": 2},
+}
+
+# The last level has the same key beneath different headings.
+regional_sales = {"tea": {"north": {"total": 1}, "south": {"total": 2}}}

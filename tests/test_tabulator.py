@@ -1,7 +1,13 @@
 from pytest import raises
 
 from added_value.multisort import asc, dec
-from added_value.tabulator import tabulate, validate_level_indexes
+from added_value.tabulator import (
+    MISSING,
+    format_cells,
+    span_header_cells,
+    tabulate,
+    validate_level_indexes,
+)
 
 a = [
     [1, 2, 3],
@@ -243,3 +249,38 @@ def test_validate_level_indexes_duplicate_h_level_index_is_out_of_lower_range():
 def test_validate_level_indexes_duplicate_h_level_index_is_out_of_upper_range():
     with raises(ValueError):
         validate_level_indexes(5, [4, 1, 3], [0, 5])
+
+
+def test_span_header_cells_merges_adjacent_identical_cells():
+    assert span_header_cells([["a", "a", "b", "a"]]) == [[("a", 2), ("b", 1), ("a", 1)]]
+
+
+def test_span_header_cells_merges_beneath_the_same_heading():
+    rows = [["x", "x", "x", "y"], ["a", "a", "b", "b"]]
+    assert span_header_cells(rows) == [[("x", 3), ("y", 1)], [("a", 2), ("b", 1), ("b", 1)]]
+
+
+def test_span_header_cells_merges_blank_cells_beneath_different_headings():
+    assert span_header_cells([["x", "y"], ["", ""]]) == [[("x", 1), ("y", 1)], [("", 2)]]
+
+
+def test_span_header_cells_accepts_rows_of_different_lengths():
+    assert span_header_cells([["x"], ["a", "a"]]) == [[("x", 1)], [("a", 2)]]
+
+
+def test_format_cells_with_one_format_for_all_columns():
+    assert format_cells([[1, 2], [MISSING, 3]], [".1f"]) == [["1.0", "2.0"], [MISSING, "3.0"]]
+
+
+def test_format_cells_with_a_format_for_each_column():
+    assert format_cells([[1, 2], [3, 4]], ["", ">5"]) == [[1, "2"], [3, "4"]]
+
+
+def test_format_cells_with_wrong_number_of_formats_raises_value_error():
+    with raises(ValueError, match="2 cell formats do not match the 3 data columns"):
+        format_cells([[1, 2, 3]], ["d", "d"])
+
+
+def test_format_cells_with_unsuitable_format_raises_value_error():
+    with raises(ValueError, match="Cannot format cell 'a'"):
+        format_cells([["a"]], [".1f"])

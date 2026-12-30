@@ -234,6 +234,7 @@ def tabulate(
     v_level_titles=None,
     h_level_titles=None,
     empty="",
+    cell_formats=None,
 ):
     """Render a nested data structure into a two-dimensional table.
 
@@ -304,6 +305,11 @@ def tabulate(
 
         empty: An optional string value to use for empty cells.
 
+        cell_formats: An optional sequence of format specifications for the
+            data cells, excluding keys and titles. If there is one it is used
+            for all of the data cells, otherwise there must be one for each
+            column of data. Cells with an empty format are left unchanged.
+
     Returns:
         A list of lists representing the rows of cells.
 
@@ -331,9 +337,79 @@ def tabulate(
     table, h_key_tuples = strip_missing_columns(table, h_key_tuples)
     v_key_tuples = strip_hidden(v_key_tuples, v_level_visibility)
     h_key_tuples = strip_hidden(h_key_tuples, h_level_visibility)
+    if cell_formats is not None:
+        table = format_cells(table, cell_formats)
     return assemble_table(
         table, v_key_tuples, h_key_tuples, v_level_titles, h_level_titles, empty=empty
     )
+
+
+def format_cells(rows, cell_formats):
+    """Format the cells in each column.
+
+    Args:
+        rows: The rows of cells.
+        cell_formats: Either one format specification for all of the cells, or one for each column.
+
+    Returns:
+        A list of rows in which formatted cells are strings. Missing cells, and those for which the
+        format is empty, are unchanged.
+
+    Raises:
+        ValueError: If there is an unsuitable number of formats, or a cell can't be formatted.
+    """
+    num_columns = size_h(rows)
+    if len(cell_formats) == 1:
+        cell_formats = list(cell_formats) * num_columns
+    if len(cell_formats) != num_columns:
+        raise ValueError(
+            "{} cell formats do not match the {} data columns".format(
+                len(cell_formats), num_columns
+            )
+        )
+    return [
+        [format_cell(cell, cell_format) for cell, cell_format in zip(row, cell_formats)]
+        for row in rows
+    ]
+
+
+def format_cell(cell, cell_format):
+    if cell is MISSING or not cell_format:
+        return cell
+    try:
+        # Padding has no use in a table, and leading spaces would be interpreted as markup
+        return format(cell, cell_format).strip()
+    except (TypeError, ValueError) as e:
+        raise ValueError("Cannot format cell {!r} with {!r}: {}".format(cell, cell_format, e))
+
+
+def span_header_cells(rows):
+    """Merge adjacent identical cells in each header row.
+
+    Cells are only merged if they are beneath the same cell in the rows above, so that identical
+    subheadings of different headings remain distinct. Blank cells are always merged.
+
+    Args:
+        rows: The header rows, uppermost first.
+
+    Returns:
+        A list of rows, each a list of 2-tuples containing a cell and the number of columns which
+        it spans.
+    """
+    boundaries = set()
+    spanned_rows = []
+    for row in rows:
+        spanned_row = []
+        for index, cell in enumerate(row):
+            is_blank = not str(cell).strip()
+            if index > 0 and cell == row[index - 1] and (is_blank or index not in boundaries):
+                spanned_row[-1] = (cell, spanned_row[-1][1] + 1)
+            else:
+                spanned_row.append((cell, 1))
+                if index > 0:
+                    boundaries.add(index)
+        spanned_rows.append(spanned_row)
+    return spanned_rows
 
 
 def validate_level_indexes(num_levels, v_level_indexes, h_level_indexes):

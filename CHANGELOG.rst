@@ -2,6 +2,12 @@
 Changelog
 =========
 
+$(next-version) - Adds the sci and eng roles for scientific and engineering notation. Implements the
+cell-formats option of the items-table directive, which was previously ignored, and allows its widths
+option to contain * wildcards. Identical table headers are no longer merged if they are beneath
+different headings. Unsuitable items-table options are now reported as errors, rather than ending the
+build.
+
 0.25.1 - Fixes the format roles for callables with more than one argument. References to
 objects which can't be found or called are now reported as errors with the reason, rather than ending
 the build. The literal-block directive no longer requires a language, and its emphasize-lines option

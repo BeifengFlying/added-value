@@ -12,10 +12,9 @@ from docutils import nodes
 from added_value.common_options import CLASS_OPTION, ALIGN_OPTION, NAME_OPTION
 from added_value.grammatical_conjunctions import list_conjunction
 from added_value.importer import import_object
-from added_value.util import run_length_encode
 from added_value.multisort import asc, dec, as_is
 from added_value.non_string_iterable import NonStringIterable
-from added_value.tabulator import tabulate, is_rectangular, size
+from added_value.tabulator import tabulate, is_rectangular, size, span_header_cells
 
 CELL_FORMATS_OPTION = "cell-formats"
 HEADER_OPTION = "header"
@@ -40,6 +39,18 @@ SORT_ORDERS = {"asc": asc(_natural), "dec": dec(_natural), "as-is": as_is()}
 VISIBILITIES = {"show": True, "hide": False}
 
 
+WILDCARD_WIDTH = "*"
+
+
+def column_widths(argument):
+    """Convert a space- or comma-separated list of widths to a list of integers and wildcards."""
+    entries = argument.split(",") if "," in argument else argument.split()
+    return [
+        WILDCARD_WIDTH if entry.strip() == WILDCARD_WIDTH else directives.positive_int(entry)
+        for entry in entries
+    ]
+
+
 class ItemsTableDirective(Directive):
     """Format a data structure as a table.
 
@@ -62,7 +73,7 @@ class ItemsTableDirective(Directive):
         H_LEVEL_SORT_ORDERS_OPTION: unchanged,
         V_LEVEL_SORT_ORDERS_OPTION: unchanged,
         CELL_FORMATS_OPTION: unchanged_required,
-        WIDTHS_OPTION: directives.value_or(("auto", "grid"), directives.positive_int_list),
+        WIDTHS_OPTION: directives.value_or(("auto", "grid"), column_widths),
         CLASS_OPTION: directives.class_option,
         ALIGN_OPTION: align,
         NAME_OPTION: unchanged,
@@ -227,11 +238,11 @@ class ItemsTableDirective(Directive):
         if isinstance(self.widths, list):
             if len(self.widths) != max_cols:
                 raise self.error(
-                    "{!s} widths tabulate not match the number of columns {!s} in table. ({} directive).".format(
+                    "{!s} widths do not match the number of columns {!s} in table. ({} directive).".format(
                         self.widths, max_cols, self.name
                     )
                 )
-            col_widths = self.widths
+            col_widths = self.resolve_wildcard_widths(self.widths)
         elif max_cols:
             col_widths = [100.0 / max_cols] * max_cols
         else:
@@ -239,6 +250,29 @@ class ItemsTableDirective(Directive):
                 "Something went wrong calculating column widths. ({} directive).".format(self.name)
             )
         return col_widths
+
+    def resolve_wildcard_widths(self, widths):
+        """Replace wildcards with equal shares of the percentage not used by the other widths."""
+        num_wildcards = widths.count(WILDCARD_WIDTH)
+        if num_wildcards == 0:
+            return widths
+        remainder = 100 - sum(width for width in widths if width != WILDCARD_WIDTH)
+        if remainder <= 0:
+            raise self.error(
+                "No width remains for {!r} in {} ({} directive).".format(
+                    WILDCARD_WIDTH, ", ".join(map(str, widths)), self.name
+                )
+            )
+        share = remainder / num_wildcards
+        return [share if width == WILDCARD_WIDTH else width for width in widths]
+
+    @property
+    def cell_formats(self):
+        if CELL_FORMATS_OPTION not in self.options:
+            return None
+        formats_stream = StringIO(self.options[CELL_FORMATS_OPTION])
+        reader = csv.reader(formats_stream, delimiter=",", quotechar='"', skipinitialspace=True, doublequote=True)
+        return [cell_format.strip() for cell_format in next(reader)]
 
     def process_header_option(self):
         table_head = []
@@ -280,17 +314,21 @@ class ItemsTableDirective(Directive):
         if not isinstance(obj, NonStringIterable):
             raise self.error("Cannot make a table from object {!r}".format(obj))
 
-        rectangular_rows = tabulate(
-            obj,
-            v_level_indexes=v_level_indexes,
-            h_level_indexes=h_level_indexes,
-            v_level_visibility=v_level_visibility,
-            h_level_visibility=h_level_visibility,
-            v_level_sort_keys=v_level_sort_keys,
-            h_level_sort_keys=h_level_sort_keys,
-            v_level_titles=v_level_titles,
-            h_level_titles=h_level_titles,
-        )
+        try:
+            rectangular_rows = tabulate(
+                obj,
+                v_level_indexes=v_level_indexes,
+                h_level_indexes=h_level_indexes,
+                v_level_visibility=v_level_visibility,
+                h_level_visibility=h_level_visibility,
+                v_level_sort_keys=v_level_sort_keys,
+                h_level_sort_keys=h_level_sort_keys,
+                v_level_titles=v_level_titles,
+                h_level_titles=h_level_titles,
+                cell_formats=self.cell_formats,
+            )
+        except ValueError as e:
+            raise self.error("Cannot make a table: {} ({} directive).".format(e, self.name))
         assert is_rectangular(rectangular_rows)
         num_rows, num_cols = size(rectangular_rows)
         return rectangular_rows, num_cols
@@ -307,8 +345,8 @@ class ItemsTableDirective(Directive):
         # - cellblock: The contents of the cell
         return [
             [(0, span - 1, 0, StringList(str(cell).splitlines(), source=source))
-             for cell, span in run_length_encode(row)]
-            for row in rows
+             for cell, span in spanned_row]
+            for spanned_row in span_header_cells(rows)
         ]
 
     def augment_cells_no_span(self, rows, source):

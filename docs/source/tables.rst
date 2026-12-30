@@ -121,10 +121,12 @@ Options to control items-table
 
 The ``items-table::`` directive support the following options:
 
-:header-rows: The number of leading rows to be formatted as the header.
+:header-rows: The number of leading rows to be formatted as the header. Adjacent identical cells
+    in a header row are merged if they are beneath the same heading.
 :stub-columns: The number of leading columns to be formatted as header.
 :header: A comma-separated list of strings to be used as a header row.
-:widths: A comma-separated list of column widths
+:widths: A comma-separated list of column widths, as percentages. Any columns given as ``*`` equally
+    share the remaining width, so the third column of ``13, 13, *, 8`` has a width of 66.
 :title: A title for the table.
 :v-level-indexes: A comma-separated list of level indexes for the vertical axis of the table (row
     indexes). Defaults to even level indexes. Must be disjoint with h-level-indexes.
@@ -143,7 +145,8 @@ The ``items-table::`` directive support the following options:
 :h-level-sort-orders: A comma-separated list of ``asc``, ``dec`` or ``as-is`` values, controlling
     whether the corresponding indexes are sorted in ascending natural order, descending natural
     order, or taken as-is.
-:cell-formats: TODO
+:cell-formats: A comma-separated list of format specifiers for the data in the table, excluding
+    the indexes. Either a single specifier for all of the data, or one for each column of data.
 
 
 Examples
@@ -318,3 +321,33 @@ which renders like this:
    :h-level-visibility: hide
 
 
+Formatting the data
+~~~~~~~~~~~~~~~~~~~
+
+Use the ``:cell-formats:`` option to control how data is displayed. It accepts the same format
+specifiers as the ``:format:`` role. Given this table of planets,
+
+.. literalinclude:: ../code/planets.py
+   :language: python3
+   :lines: 1-6
+
+a format can be given for each column of data. A format which contains a comma must be quoted, and
+leaving a format empty displays the data unchanged:
+
+::
+
+  .. items-table:: planets.planets
+     :header-rows: 1
+     :stub-columns: 1
+     :widths: 16, *, *, *
+     :cell-formats: ".0f", ",.1f", ""
+
+which renders like this:
+
+.. items-table:: planets.planets
+   :header-rows: 1
+   :stub-columns: 1
+   :widths: 16, *, *, *
+   :cell-formats: ".0f", ",.1f", ""
+
+If only one format is given, it is used for all of the data. Indexes are never formatted.

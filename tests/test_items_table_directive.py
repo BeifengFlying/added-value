@@ -2,6 +2,7 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup
 from natsort import natsort
+from pytest import mark
 
 from added_value.util import is_sorted
 
@@ -62,3 +63,49 @@ def test_title(build_page):
     html, _ = build_page(".. items-table:: values.month_lengths\n   :title: Month *lengths*")
     caption = BeautifulSoup(html, "html.parser").find("table").find("caption")
     assert caption.find("em").text == "lengths"
+
+
+def test_cell_formats(build_page):
+    html, warnings = build_page(
+        '.. items-table:: values.planets\n   :header-rows: 1\n   :cell-formats: ",.1f", ""'
+    )
+    rows = extract_table_body_from_html(html)
+    assert rows == [["Earth", "6,371.0", "1"], ["Mars", "3,389.5", "2"]]
+    assert warnings == ""
+
+
+def test_width_wildcards(build_page):
+    html, warnings = build_page(".. items-table:: values.planets\n   :widths: 20, *, *")
+    cols = BeautifulSoup(html, "html.parser").find("table").find_all("col")
+    assert [col["style"] for col in cols] == ["width: 20.0%", "width: 40.0%", "width: 40.0%"]
+    assert warnings == ""
+
+
+def test_identical_headers_beneath_different_headings_are_not_merged(build_page):
+    """See issue #3."""
+    html, _ = build_page(
+        ".. items-table:: values.regional_sales\n"
+        "   :v-level-indexes: 0\n"
+        "   :h-level-indexes: 1, 2\n"
+        "   :header-rows: 2\n"
+        "   :stub-columns: 1"
+    )
+    header = BeautifulSoup(html, "html.parser").find("table").find("thead").find_all("tr")[1]
+    assert [cell.text.strip() for cell in header.find_all("th")] == ["", "total", "total"]
+
+
+@mark.parametrize(
+    "option, message",
+    [
+        (":cell-formats: d, d, d", "3 cell formats do not match the 2 data columns"),
+        (":cell-formats: nonsense", "Cannot format cell"),
+        (":widths: 60, 40, *", "No width remains for '*'"),
+        (":widths: 60, *", "do not match the number of columns"),
+        (":widths: 60, x, *", "invalid"),
+        (":v-level-indexes: 7", "Cannot make a table"),
+    ],
+)
+def test_unsuitable_options_are_reported(build_page, option, message):
+    _, warnings = build_page(f".. items-table:: values.planets\n   {option}")
+    assert "ERROR" in warnings
+    assert message in warnings
