@@ -2,7 +2,7 @@
 Changelog
 =========
 
-$(next-version) - The object specified for the directives can now be a callable with literal arguments.
+0.24.0 - The object specified for the directives can now be a callable with literal arguments.
 
 0.23.0 - Allow referenced attributes to be callables with literal arguments.
 
