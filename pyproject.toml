@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "added-value"
-version = "0.25.1"
+version = "0.26.0"
 description = "Sphinx extension for embedding values extracted from Python modules"
 readme = "README.rst"
 license = "BSD-3-Clause"
@@ -82,7 +82,7 @@ line-length = 100
 target-version = ['py311']
 
 [tool.bumpversion]
-current_version = "0.25.1"
+current_version = "0.26.0"
 commit = true
 tag = true
 tag_name = "release/v{new_version}"

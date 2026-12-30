@@ -2,7 +2,7 @@
 Changelog
 =========
 
-$(next-version) - Adds the sci and eng roles for scientific and engineering notation. Implements the
+0.26.0 - Adds the sci and eng roles for scientific and engineering notation. Implements the
 cell-formats option of the items-table directive, which was previously ignored, and allows its widths
 option to contain * wildcards. Identical table headers are no longer merged if they are beneath
 different headings. Unsuitable items-table options are now reported as errors, rather than ending the
