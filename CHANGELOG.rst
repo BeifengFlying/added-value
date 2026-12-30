@@ -2,6 +2,11 @@
 Changelog
 =========
 
+$(next-version) - Fixes the format roles for callables with more than one argument. References to
+objects which can't be found or called are now reported as errors with the reason, rather than ending
+the build. The literal-block directive no longer requires a language, and its emphasize-lines option
+now works. No longer depends on six.
+
 0.25.0 - Adds the image-ref directive for embedding images located by Python objects. Drops
 support for Python 3.10 and earlier, and supports Python 3.11 to 3.15. The build system is now uv,
 and the test, doc and dev extras are replaced by dependency groups. The documentation has moved to

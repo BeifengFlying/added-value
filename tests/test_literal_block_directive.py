@@ -22,3 +22,33 @@ def extract_pre_from_html(html_doc):
     pre = soup.find('pre')
     return pre.get_text()
 
+
+def test_language_is_optional(build_page):
+    html, warnings = build_page(".. literal-block:: values.json_month_lengths")
+    assert "highlight-default" in html
+    assert warnings == ""
+
+
+def test_language_defaults_to_that_of_the_document(build_page):
+    html, _ = build_page(
+        ".. highlight:: json\n\n.. literal-block:: values.json_month_lengths"
+    )
+    assert "highlight-json" in html
+
+
+def test_emphasize_lines(build_page):
+    html, warnings = build_page(
+        ".. literal-block:: values.json_month_lengths\n"
+        "   :language: json\n"
+        "   :emphasize-lines: 3"
+    )
+    highlighted = BeautifulSoup(html, "html.parser").find_all("span", attrs={"class": "hll"})
+    assert ["January" in span.text for span in highlighted] == [True]
+    assert warnings == ""
+
+
+def test_emphasize_lines_out_of_range_is_reported(build_page):
+    _, warnings = build_page(
+        ".. literal-block:: values.the_question\n   :language: text\n   :emphasize-lines: 2"
+    )
+    assert "line number spec is out of range(1-1)" in warnings

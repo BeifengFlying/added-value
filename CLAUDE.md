@@ -27,12 +27,11 @@ Black is configured in `pyproject.toml` with a line length of 100, but CI doesn'
 
 All roles and directives share a pipeline:
 
-1. `invoke.parse_call()` splits text such as `values.gcd(54, 24)` into a dotted name and an argument string.
-2. The dotted name is imported with Sphinx autosummary's `import_by_name()`. Directives go through `importer.import_object()`, which reports failures as directive errors. Roles call `import_by_name()` directly in `pyobj_role.py`.
-3. `invoke.resolve_attr()` returns the attribute or, if there was an argument string, calls it by using `eval` with only the callable in scope. Arguments must therefore be literals.
-4. The resulting object is rendered to docutils nodes.
+1. `importer.resolve_reference()` turns text such as `values.gcd(54, 24)` into an object. It uses `invoke.parse_call()` to separate the dotted name from the argument string, Sphinx autosummary's `import_by_name()` to import the name, and `invoke.resolve_attr()` to make any call by using `eval` with only the callable in scope. Arguments must therefore be literals.
+2. Anything which can't be resolved raises `ObjectReferenceError`. Roles (in `pyobj_role.py`) and directives (through `importer.import_object()`) report this as a normal Sphinx error, rather than letting it end the build.
+3. The object is rendered to docutils nodes.
 
-**Roles** are small modules built on `pyobj_role.py`. The `repr`, `str` and `*-items` roles pass a `make_node` function to `make_pyobj_role()`, whereas the `format` roles use `formatted_role()`, which also splits off a format spec at the first comma. As a result, `format` roles don't support callables with comma-separated arguments. Each role has a `literal_` counterpart which emits `nodes.literal` rather than `nodes.Text`, so changes to one usually need mirroring in the other.
+**Roles** are small modules built on `pyobj_role.py`. The `repr`, `str` and `*-items` roles pass a `make_node` function to `make_pyobj_role()`, whereas the `format` roles use `formatted_role()`, which also splits off a format spec at the first comma following any call arguments. Each role has a `literal_` counterpart which emits `nodes.literal` rather than `nodes.Text`, so changes to one usually need mirroring in the other.
 
 **`items-table`** is split between `items_table_directive.py`, which parses options and builds docutils tables, and `tabulator.py`, which has the docutils-independent algorithm. `tabulate()` treats arbitrarily nested mappings and sequences as a tree, where each nesting depth is a *level* with a set of keys. Every level is assigned to either the vertical (`v_`) or horizontal (`h_`) axis. The body is the product of the keys on each axis, after which entirely missing rows and columns are stripped, hidden levels are removed, and stub columns and header rows are assembled. Supporting modules:
 

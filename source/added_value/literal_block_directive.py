@@ -1,16 +1,13 @@
-import logging
-
 from docutils import nodes
 from docutils.parsers.rst.directives import unchanged, flag, unchanged_required, class_option
 from sphinx.directives.code import dedent_lines, container_wrapper
-from sphinx.util import parselinenos
+from sphinx.util import logging, parselinenos
 from sphinx.util.docutils import SphinxDirective
 from sphinx.util.nodes import set_source_info
 from sphinx.locale import __
 
 from added_value.common_options import CLASS_OPTION, NAME_OPTION
 from added_value.importer import import_object
-from added_value.invoke import parse_call, resolve_attr
 
 logger = logging.getLogger(__name__)
 
@@ -40,9 +37,7 @@ class LiteralBlockDirective(SphinxDirective):
 
     def run(self):
         name = self.arguments[0]
-        attribute_name, args = parse_call(name)
-        attr, prefixed_name = import_object(attribute_name, context=self)
-        obj = resolve_attr(attr, args)
+        obj, prefixed_name = import_object(name, context=self)
 
         document = self.state.document
         code = str(obj)
@@ -51,7 +46,7 @@ class LiteralBlockDirective(SphinxDirective):
         linespec = self.options.get('emphasize-lines')
         if linespec:
             try:
-                nlines = len(self.content)
+                nlines = len(code.splitlines())
                 hl_lines = parselinenos(linespec, nlines)
                 if any(i >= nlines for i in hl_lines):
                     logger.warning(__('line number spec is out of range(1-%d): %r') %
@@ -71,7 +66,11 @@ class LiteralBlockDirective(SphinxDirective):
             code = '\n'.join(lines)
 
         literal = nodes.literal_block(code, code)
-        literal['language'] = self.options[LANGUAGE_OPTION]
+        literal['language'] = (
+            self.options.get(LANGUAGE_OPTION)
+            or self.env.temp_data.get('highlight_language')
+            or self.config.highlight_language
+        )
         literal['linenos'] = 'linenos' in self.options or \
                              'lineno-start' in self.options
         literal['classes'] += self.options.get('class', [])

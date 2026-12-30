@@ -43,3 +43,22 @@ def extract_table_body_from_html(html_doc):
         cells.append(elements)
     return cells
 
+
+def test_visible_level_is_sorted_when_hidden_level_is_not(build_page):
+    """See issue #6."""
+    html, _ = build_page(
+        ".. items-table:: values.OPCODES\n"
+        "   :v-level-indexes: 0, 1\n"
+        "   :v-level-sort-orders: asc, as-is\n"
+        "   :v-level-visibility: show, hide"
+    )
+    column = extract_column_from_rows(extract_table_body_from_html(html), 0)
+    assert len(set(column)) > 1
+    assert is_sorted(column, key=natsort.natsort_keygen())
+
+
+def test_title(build_page):
+    """See issue #2."""
+    html, _ = build_page(".. items-table:: values.month_lengths\n   :title: Month *lengths*")
+    caption = BeautifulSoup(html, "html.parser").find("table").find("caption")
+    assert caption.find("em").text == "lengths"

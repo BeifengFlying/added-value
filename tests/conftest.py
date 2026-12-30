@@ -29,3 +29,21 @@ def values():
     sys.modules["values"] = mod
     spec.loader.exec_module(mod)
     return mod
+
+
+@fixture
+def build_page(make_app, tmp_path):
+    """A callable which builds a page of reStructuredText, returning its HTML and any warnings."""
+
+    def build(text):
+        page_source_dirpath = tmp_path / "source"
+        page_source_dirpath.mkdir()
+        (page_source_dirpath / "conf.py").write_text(
+            f"import sys\nsys.path.insert(0, {code_dirpath!r})\nextensions = ['added_value']\n"
+        )
+        (page_source_dirpath / "index.rst").write_text(f"Title\n=====\n\n{text}\n")
+        app = make_app(srcdir=page_source_dirpath)
+        app.build()
+        return (Path(app.outdir) / "index.html").read_text(), app.warning.getvalue()
+
+    return build

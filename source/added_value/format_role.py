@@ -1,5 +1,4 @@
 from docutils import nodes
-from sphinx.ext.autosummary import import_by_name
 
 from added_value.pyobj_role import formatted_role
 

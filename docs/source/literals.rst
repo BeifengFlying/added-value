@@ -8,7 +8,8 @@ Directive: literal-block – embed blocks of text
 Added value includes facilities for rendering mutliline strings as blocks of text, with optional
 syntax highlighting.
 
-The directive accepts two arguments:
+The directive accepts an object, and optionally the language used for syntax highlighting. If the
+language isn't given, the default for the document is used, as with Sphinx's ``code-block``:
 
 ::
 
@@ -24,7 +25,7 @@ Other options include the ``:linenos:`` flag to show line numbers:
      :language: json
      :linenos:
 
-and highlighting of optional lines using ``:highlight-lines:``:
+and highlighting of optional lines using ``:emphasize-lines:``:
 
 ::
 

@@ -14,7 +14,6 @@ from docutils.parsers.rst.directives import unchanged_required, unchanged
 from added_value.common_options import NAME_OPTION, CLASS_OPTION
 from added_value.grammatical_conjunctions import list_conjunction
 from added_value.importer import import_object
-from added_value.invoke import parse_call, resolve_attr
 from added_value.multisort import asc, dec, as_is
 from added_value.non_string_iterable import NonStringIterable
 
@@ -471,9 +470,7 @@ class ItemsListDirective(Directive):
 
     def run(self) -> Sequence[Node]:
         name = self.arguments[0]
-        attribute_name, args = parse_call(name)
-        attr, prefixed_name = import_object(attribute_name, context=self)
-        obj = resolve_attr(attr, args)
+        obj, prefixed_name = import_object(name, context=self)
 
         list_types = self.list_types
 

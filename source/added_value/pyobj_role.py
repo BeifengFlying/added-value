@@ -1,8 +1,7 @@
 from functools import partial
 
-from sphinx.ext.autosummary import import_by_name, ImportExceptionGroup
-
-from added_value.invoke import parse_call, resolve_attr
+from added_value.importer import ObjectReferenceError, resolve_reference
+from added_value.invoke import split_format_spec
 
 
 def make_pyobj_role(make_node):
@@ -31,16 +30,10 @@ def pyobj_role(make_node, name, rawtext, text, lineno, inliner, options=None, co
     if content is None:
         content = []
 
-    attribute_name, args = parse_call(text)
-
     try:
-        prefixed_name, attr, parent, modname = import_by_name(attribute_name)
-    except (ImportError, ImportExceptionGroup):
-        msg = inliner.reporter.error("Could not locate Python object {}".format(text), line=lineno)
-        prb = inliner.problematic(rawtext, rawtext, msg)
-        return [prb], [msg]
-
-    obj = resolve_attr(attr, args)
+        obj, prefixed_name, parent, modname = resolve_reference(text)
+    except ObjectReferenceError as e:
+        return report_problem(inliner, rawtext, str(e), lineno)
 
     app = inliner.document.settings.env.app
     node = make_node(rawtext, app, prefixed_name, obj, parent, modname, options)
@@ -49,37 +42,25 @@ def pyobj_role(make_node, name, rawtext, text, lineno, inliner, options=None, co
 
 
 def formatted_role(make_node, inliner, rawtext, text, lineno, options=None):
-    if options is None:
-        options = {}
-
-    # TODO: This next line doesn't work because we split prematurely on the comma
-    #       in the case where the attribute is a callable with comma-separated arguments
-    name, _, format_spec = tuple(field.strip() for field in text.partition(","))
-
-    attribute_name, args = parse_call(name)
+    name, format_spec = split_format_spec(text)
 
     try:
-        prefixed_name, attr, parent, modname = import_by_name(attribute_name)
-    except ImportError:
-        message = inliner.reporter.error("Could not locate Python object {}".format(text),
-                                         line=lineno)
-        problem_node = inliner.problematic(rawtext, rawtext, message)
-        new_nodes = [problem_node]
-        messages = [message]
-    else:
-        obj = resolve_attr(attr, args)
+        obj, _, _, _ = resolve_reference(name)
+    except ObjectReferenceError as e:
+        return report_problem(inliner, rawtext, str(e), lineno)
 
-        try:
-            formatted_value = format(obj, format_spec)
-        except ValueError as value_error:
-            message = inliner.reporter.error(
-                "Format error in {}: {}".format(text, value_error), line=lineno
-            )
-            prb = inliner.problematic(rawtext, rawtext, message)
-            new_nodes = [prb]
-            messages = [message]
-        else:
-            node = make_node(text=formatted_value, rawsource=rawtext)
-            new_nodes = node if isinstance(node, list) else [node]
-            messages = []
-    return new_nodes, messages
+    try:
+        formatted_value = format(obj, format_spec)
+    except (TypeError, ValueError) as e:
+        return report_problem(inliner, rawtext, f"Format error in {text}: {e}", lineno)
+
+    node = make_node(text=formatted_value, rawsource=rawtext)
+    new_nodes = node if isinstance(node, list) else [node]
+    return new_nodes, []
+
+
+def report_problem(inliner, rawtext, message, lineno):
+    """Report an error, and make the result of a role which refers to it."""
+    system_message = inliner.reporter.error(message, line=lineno)
+    problem_node = inliner.problematic(rawtext, rawtext, system_message)
+    return [problem_node], [system_message]

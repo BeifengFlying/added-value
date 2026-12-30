@@ -1,4 +1,37 @@
+import ast
 from typing import Tuple
+
+
+def split_format_spec(text: str) -> Tuple[str, str]:
+    """Split text into a reference to a Python attribute, and a format specification.
+
+    Args:
+        text: The text to split. e.g. "foo.bar, .2f" or "foo.bar(1, 2), .2f"
+
+    Returns:
+        A tuple of the form (reference, format_spec). The format specification is empty if there
+        isn't one. e.g. ("foo.bar(1, 2)", ".2f")
+    """
+    paren_index = text.partition(",")[0].find("(")
+    call_end = 0 if paren_index == -1 else _find_call_end(text, paren_index)
+    remainder, _, format_spec = text[call_end:].partition(",")
+    return (text[:call_end] + remainder).strip(), format_spec.strip()
+
+
+def _find_call_end(text: str, start: int) -> int:
+    """Find the end of the call arguments which begin with a parenthesis at the start index.
+
+    Returns:
+        The index following the closing parenthesis, or zero if there are no valid arguments.
+    """
+    for index in range(start, len(text)):
+        if text[index] == ")":
+            try:
+                ast.parse(f"_{text[start:index + 1]}", mode="eval")
+            except SyntaxError:
+                continue  # This parenthesis is nested, or within a string
+            return index + 1
+    return 0
 
 
 def parse_call(text: str) -> Tuple[str, str]:

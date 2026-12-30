@@ -4,7 +4,6 @@ from pathlib import Path, PurePath
 from docutils.parsers.rst.directives.images import Image
 
 from added_value.importer import import_object
-from added_value.invoke import parse_call, resolve_attr
 
 
 class ImageRefDirective(Image):
@@ -17,12 +16,7 @@ class ImageRefDirective(Image):
 
     def run(self):
         name = self.arguments[0]
-        try:
-            attribute_name, args = parse_call(name)
-        except ValueError as e:
-            raise self.error(str(e))
-        attr, prefixed_name = import_object(attribute_name, context=self)
-        obj = resolve_attr(attr, args)
+        obj, prefixed_name = import_object(name, context=self)
 
         self.arguments[0] = self.interpret_obj(obj)
         return super().run()
