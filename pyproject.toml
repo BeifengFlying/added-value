@@ -40,7 +40,7 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://github.com/sixty-north/added-value"
-Documentation = "https://added-value.readthedocs.io/"
+Documentation = "https://sixty-north.github.io/added-value/"
 
 [dependency-groups]
 dev = [

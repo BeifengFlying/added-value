@@ -20,8 +20,8 @@ Build status:
      :target: https://github.com/sixty-north/added-value/actions?workflow=CI
      :alt: CI Status
 
-.. image:: https://readthedocs.org/projects/added-value/badge/?version=latest
-    :target: https://added-value.readthedocs.io/en/latest/?badge=latest
+.. image:: https://github.com/sixty-north/added-value/actions/workflows/docs.yml/badge.svg?branch=master
+    :target: https://sixty-north.github.io/added-value/
     :alt: Documentation Status
 
 
@@ -61,5 +61,5 @@ Powerful tools
 
 Added value is powerful, and allows lists, dictionaries, and even complex data structures such as
 lists of lists of dictionaries to be rendered into tables in various ways. Consult the
-`documentation <https://added-value.readthedocs.io/en/latest/>`_ for more details.
+`documentation <https://sixty-north.github.io/added-value/>`_ for more details.
 
