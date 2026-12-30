@@ -11,6 +11,7 @@ from added_value.literal_str_role import literal_str_role
 from added_value.literal_format_role import literal_format_role
 from added_value.literal_any_items_role import literal_any_items_role
 from added_value.literal_all_items_role import literal_all_items_role
+from added_value.notation_role import eng_role, sci_role
 from added_value.str_role import str_role
 from added_value.repr_role import repr_role
 from added_value.version import __version__
@@ -23,6 +24,8 @@ def setup(app):
     app.add_role("repr", repr_role)
     app.add_role("str", str_role)
     app.add_role("format", format_role)
+    app.add_role("sci", sci_role)
+    app.add_role("eng", eng_role)
     app.add_role("all-items", all_items_role)
     app.add_role("any-items", any_items_role)
     app.add_directive("items-table", ItemsTableDirective)

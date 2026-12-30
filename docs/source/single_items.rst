@@ -68,6 +68,45 @@ Python object which can be passed to the built-in ``format()`` function can be u
 values for the format specifier depend on the type of the object being formatted.
 
 
+Role: sci – embed a number in scientific notation
+-------------------------------------------------
+
+The ``:sci:`` role displays a number as a power of ten. Given this code in ``physics.py``,
+
+.. literalinclude:: ../code/physics.py
+
+the role is used like this:
+
+::
+
+  The Avogadro constant is :sci:`physics.AVOGADRO_CONSTANT, 3` per mole, and the classical electron
+  radius is :sci:`physics.ELECTRON_RADIUS, 2` metres.
+
+which gives:
+
+  The Avogadro constant is :sci:`physics.AVOGADRO_CONSTANT, 3` per mole, and the classical electron
+  radius is :sci:`physics.ELECTRON_RADIUS, 2` metres.
+
+The first item is a reference to the number. The second is the number of decimal places, which can be
+omitted to include all of the digits. The power of ten is omitted if it would be ten to the power of
+zero.
+
+
+Role: eng – embed a number in engineering notation
+--------------------------------------------------
+
+The ``:eng:`` role is used in the same way as ``:sci:``, but the power of ten is always a multiple of
+three:
+
+::
+
+  The resistance is :eng:`physics.RESISTANCE` ohms, rather than :sci:`physics.RESISTANCE` ohms.
+
+which gives:
+
+  The resistance is :eng:`physics.RESISTANCE` ohms, rather than :sci:`physics.RESISTANCE` ohms.
+
+
 Role: literal-repr – embed the string representation of an object as a literal
 ------------------------------------------------------------------------------
 
