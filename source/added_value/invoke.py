@@ -12,10 +12,9 @@ def parse_call(text: str) -> Tuple[str, str]:
         argument list, if any. e.g. ("foo.bar.baz", "") or ("foo.bar.baz", "(1, 2)")
 
     """
-    *parts, last = text.split(".")
-
-
-    identifier, paren, tail = last.partition("(")
+    # Separate the arguments first, because they may themselves contain dots.
+    name, paren, tail = text.partition("(")
+    *parts, identifier = name.split(".")
 
     if paren and not tail.endswith(")"):
         raise ValueError(f"Invalid Python call: {text!r}")

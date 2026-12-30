@@ -31,7 +31,7 @@ def test_parse_call_valid_attribute_with_args_returns_attribute_and_args():
 
 
 def test_parse_call_invalid_syntax_raises_value_error():
-    with raises(ValueError, match="Invalid Python identifier: ''"):
+    with raises(ValueError, match="Invalid Python call: 'foo.bar\\(1, 2\\).'"):
         parse_call("foo.bar(1, 2).")
 
 
@@ -39,3 +39,11 @@ def test_parse_call_with_empty_args_returns_attribute_and_empty_args():
     attribute, args = parse_call("foo.bar()")
     assert attribute == "foo.bar"
     assert args == "()"
+
+
+def test_parse_call_with_dots_in_string_argument():
+    assert parse_call('foo.bar("baz.png")') == ("foo.bar", '("baz.png")')
+
+
+def test_parse_call_with_dots_in_float_arguments():
+    assert parse_call("foo.bar(1.5, 2.5)") == ("foo.bar", "(1.5, 2.5)")
