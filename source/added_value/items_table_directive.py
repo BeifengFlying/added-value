@@ -1,6 +1,5 @@
-from __future__ import division
-
 import csv
+from io import StringIO
 
 import natsort
 
@@ -9,7 +8,6 @@ from docutils.parsers.rst.directives import unchanged_required, unchanged
 from docutils.parsers.rst.directives.tables import align
 from docutils.statemachine import StringList
 from docutils import nodes
-from six import StringIO
 
 from added_value.common_options import CLASS_OPTION, ALIGN_OPTION, NAME_OPTION
 from added_value.grammatical_conjunctions import list_conjunction

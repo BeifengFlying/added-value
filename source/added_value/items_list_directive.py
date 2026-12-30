@@ -1,8 +1,7 @@
-from __future__ import division
-
 import csv
 import re
 from collections.abc import Mapping, Sequence
+from io import StringIO
 
 import natsort
 from docutils import nodes
@@ -11,7 +10,6 @@ from docutils.parsers.rst.states import Body
 
 from docutils.parsers.rst import Directive, directives
 from docutils.parsers.rst.directives import unchanged_required, unchanged
-from six import StringIO
 
 from added_value.common_options import NAME_OPTION, CLASS_OPTION
 from added_value.grammatical_conjunctions import list_conjunction
