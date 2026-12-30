@@ -55,6 +55,13 @@ test = [
     "pytest>=6.0",
 ]
 
+# Always lock against PyPI, whatever index is set in the developer's own uv configuration, because
+# the URLs in uv.lock must be accessible to everyone.
+[[tool.uv.index]]
+name = "pypi"
+url = "https://pypi.org/simple"
+default = true
+
 [tool.uv.build-backend]
 module-root = "source"
 
