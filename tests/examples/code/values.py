@@ -1,6 +1,7 @@
 import json
 import math
 from collections import OrderedDict
+from pathlib import Path
 
 the_answer = 42
 
@@ -131,3 +132,12 @@ def greatest_common_divisor(*args):
 instance = MyClass()
 
 json_month_lengths = json.dumps(month_lengths, indent=4)
+
+document_image_filename = "document_swatch.svg"
+relative_image_filepath = Path("document_swatch.svg")
+absolute_image_filepath = Path(__file__).parent / "images" / "code swatch.svg"
+image_url = "https://example.com/swatch.svg"
+
+
+def image_filepath(filename):
+    return Path(__file__).parent / "images" / filename

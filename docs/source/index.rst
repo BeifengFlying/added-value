@@ -81,6 +81,7 @@ the reference documentation for more details:
    series_of_items
    tables
    literals
+   images
    tocs
 
 Indices and tables

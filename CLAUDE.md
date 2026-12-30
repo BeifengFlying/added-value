@@ -41,6 +41,8 @@ All roles and directives share a pipeline:
 
 **`items-list`** recursively renders nested data, with comma-separated options giving the list type, format and sort order for each level. **`items-toc`** subclasses Sphinx's `TocTree`, overriding `parse_content()` to take entries from an object, so it is sensitive to changes in Sphinx internals.
 
+**`image-ref`** subclasses docutils' `Image`, replacing the argument with a location obtained from an object. Absolute `Path` objects are made relative to the document, because Sphinx treats a leading `/` as the documentation source root.
+
 `tabulator.py` and `items_table_directive.py` import from each other, so take care with import order there.
 
 ## Tests
