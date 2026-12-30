@@ -6,6 +6,7 @@ from collections.abc import Mapping, Sequence
 
 import natsort
 from docutils import nodes
+from docutils.nodes import Node
 from docutils.parsers.rst.states import Body
 
 from docutils.parsers.rst import Directive, directives
@@ -470,7 +471,7 @@ class ItemsListDirective(Directive):
         DEFINITION_LIST_TYPE: render_definition_list,
     }
 
-    def run(self):
+    def run(self) -> Sequence[Node]:
         name = self.arguments[0]
         attribute_name, args = parse_call(name)
         attr, prefixed_name = import_object(attribute_name, context=self)
