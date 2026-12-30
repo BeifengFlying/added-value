@@ -2,7 +2,7 @@
 Changelog
 =========
 
-$(next-version) - Fixes the format roles for callables with more than one argument. References to
+0.25.1 - Fixes the format roles for callables with more than one argument. References to
 objects which can't be found or called are now reported as errors with the reason, rather than ending
 the build. The literal-block directive no longer requires a language, and its emphasize-lines option
 now works. No longer depends on six.
